@@ -119,6 +119,7 @@
     padding: var(--spacing-lg) 0;
     margin: 0;
     flex: 1;
+    overflow-y: auto;
 }
 
 .navItem {
@@ -187,6 +188,95 @@
 
 .navLink.active .icon {
     transform: scale(1.15);
+}
+
+.userProfileBar {
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-top: 1px solid var(--color-border);
+    background: var(--color-bg-primary);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    flex-shrink: 0;
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.userAvatar {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.userAvatar img {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+}
+
+.avatarFallback {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-full);
+    background: var(--gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-inverse);
+    font-weight: 600;
+    font-size: 18px;
+    border: 2px solid var(--color-border);
+}
+
+.statusIndicator {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--color-bg-primary);
+    transition: background-color var(--transition-base);
+}
+
+.statusIndicator.online {
+    background-color: #10b981;
+}
+
+.statusIndicator.offline {
+    background-color: #6b7280;
+}
+
+.userInfo {
+    flex: 1;
+    min-width: 0;
+}
+
+.userName {
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--color-text-primary);
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.userEmail {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.userStatus {
+    font-size: 12px;
+    color: var(--color-text-tertiary);
 }
 
 .mainContent {
@@ -266,6 +356,29 @@
     .mainContent {
         margin-left: 0;
         padding: var(--spacing-md);
+    }
+
+    .userProfileBar {
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+
+    .userAvatar img,
+    .avatarFallback {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    .userName {
+        font-size: 14px;
+    }
+
+    .userEmail {
+        font-size: 12px;
+    }
+
+    .userStatus {
+        font-size: 11px;
     }
 
     .container {

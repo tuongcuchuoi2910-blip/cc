@@ -3,12 +3,13 @@ import { NavLink, useNavigate } from "react-router-dom";
 
 import styles from "./DefaultLayout.module.css";
 import config from "../../config";
-import { logout } from "../../services/userServices";
+import { logout, getProfile } from "../../services/userServices";
 import useToastActions from "../../hooks/useToastActions";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ConfirmDialog from "../../components/ConfirmDialog/ConfirmDialog";
 import constants from "../../constants";
 import { useTheme } from "../../hooks/useTheme";
+import socket from "../../socket";
 
 function DefaultLayout({ children }) {
     const navigate = useNavigate();
@@ -16,6 +17,46 @@ function DefaultLayout({ children }) {
     const { isDark, toggleTheme } = useTheme();
 
     const [showLogoutDialog, setShowLogoutDialog] = useState(false);
+    const [userProfile, setUserProfile] = useState(null);
+    const [isOnline, setIsOnline] = useState(false);
+
+    // Fetch user profile
+    useEffect(() => {
+        const fetchProfile = async () => {
+            try {
+                const response = await getProfile();
+                if (response) {
+                    setUserProfile(response);
+                }
+            } catch (err) {
+                console.log("Error fetching profile:", err);
+            }
+        };
+
+        fetchProfile();
+    }, []);
+
+    // Monitor socket connection status for online/offline
+    useEffect(() => {
+        const handleConnect = () => {
+            setIsOnline(true);
+        };
+
+        const handleDisconnect = () => {
+            setIsOnline(false);
+        };
+
+        // Set initial status
+        setIsOnline(socket.connected);
+
+        socket.on("connect", handleConnect);
+        socket.on("disconnect", handleDisconnect);
+
+        return () => {
+            socket.off("connect", handleConnect);
+            socket.off("disconnect", handleDisconnect);
+        };
+    }, []);
 
     const handleLogout = async () => {
         try {
@@ -123,6 +164,37 @@ function DefaultLayout({ children }) {
                         </NavLink>
                     </li>
                 </ul>
+
+                {/* User Profile Bar - Fixed at bottom */}
+                {userProfile && (
+                    <div className={styles.userProfileBar}>
+                        <div className={styles.userAvatar}>
+                            {userProfile.avatar ? (
+                                <img src={userProfile.avatar} alt={userProfile.name || userProfile.email} />
+                            ) : (
+                                <div className={styles.avatarFallback}>
+                                    {(userProfile.name || userProfile.email || "U")
+                                        .charAt(0)
+                                        .toUpperCase()}
+                                </div>
+                            )}
+                            <span
+                                className={`${styles.statusIndicator} ${
+                                    isOnline ? styles.online : styles.offline
+                                }`}
+                            ></span>
+                        </div>
+                        <div className={styles.userInfo}>
+                            <div className={styles.userName}>
+                                {userProfile.name || "Người dùng"}
+                            </div>
+                            <div className={styles.userEmail}>{userProfile.email}</div>
+                            <div className={styles.userStatus}>
+                                {isOnline ? "Đang hoạt động" : "Ngoại tuyến"}
+                            </div>
+                        </div>
+                    </div>
+                )}
             </nav>
 
             <main className={styles.mainContent}>{children}</main>
